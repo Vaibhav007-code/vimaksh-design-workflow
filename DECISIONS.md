@@ -11,3 +11,7 @@
 - Deliberately kept Next.js usage small: file-based routing, server components by default,
   `"use client"` only where state/events are needed, API routes for data.
   No middleware, no server actions, no auth, no caching config.
+
+## Fix later (layout)
+- Compare page: three cards sit at the far left, uneven white space on the right
+- White space on the right of other pages (check globals.css and layout.tsx)
