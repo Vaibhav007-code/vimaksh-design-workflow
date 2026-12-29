@@ -7,6 +7,7 @@ type Variation = {
   screen: string;
   round: number;
   variation: string;
+  previewPath: string;
 };
 
 type PanelItem = {
@@ -16,10 +17,11 @@ type PanelItem = {
   branch: string;
   state: string;
   url: string;
+  previewUrl: string | null;
   variations: Variation[];
 };
 
-function parseVariation(path: string): Variation | null {
+function parseVariation(path: string): Omit<Variation, "previewPath"> | null {
   const m = path.match(
     /screens\/([^/]+)\/round-(\d+)\/([^/]+)\/page\.tsx?$/
   );
@@ -45,6 +47,29 @@ async function gh(path: string, token?: string) {
   return res.json();
 }
 
+async function getPreviewUrl(branch: string): Promise<string | null> {
+  const token = process.env.VERCEL_TOKEN;
+  if (!token) return null;
+  try {
+    const res = await fetch(
+      `https://api.vercel.com/v7/deployments?branch=${encodeURIComponent(branch)}`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      }
+    );
+    if (!res.ok) return null;
+    const data = await res.json();
+    const d =
+      data.deployments?.find(
+        (dep: any) => dep.state === "READY" || dep.readyState === "READY"
+      ) ?? data.deployments?.[0];
+    return d?.url ? `https://${d.url}` : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function GET() {
   const token = process.env.GITHUB_TOKEN;
   try {
@@ -58,7 +83,15 @@ export async function GET() {
         );
         const variations = (files as { filename: string }[])
           .map((f) => parseVariation(f.filename))
-          .filter((v): v is Variation => v !== null);
+          .filter(
+            (v): v is Omit<Variation, "previewPath"> => v !== null
+          )
+          .map((v) => ({
+            ...v,
+            previewPath: `screens/${v.screen}/round-${v.round}/${v.variation.toLowerCase()}`,
+          }));
+
+        const previewUrl = await getPreviewUrl(pr.head?.ref ?? "");
 
         return {
           number: pr.number,
@@ -67,6 +100,7 @@ export async function GET() {
           branch: pr.head?.ref ?? "",
           state: pr.state,
           url: pr.html_url,
+          previewUrl,
           variations,
         };
       })

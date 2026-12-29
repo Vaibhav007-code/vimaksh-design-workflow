@@ -6,6 +6,7 @@ type Variation = {
   screen: string;
   round: number;
   variation: string;
+  previewPath: string;
 };
 
 type PanelItem = {
@@ -15,6 +16,7 @@ type PanelItem = {
   branch: string;
   state: string;
   url: string;
+  previewUrl: string | null;
   variations: Variation[];
 };
 
@@ -85,18 +87,42 @@ export default function PanelPage() {
                   No screen variations detected
                 </span>
               ) : (
-                pr.variations.map((v, i) => (
-                  <span
-                    key={i}
-                    className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-medium text-teal-700"
-                  >
-                    {v.screen} · Round {v.round} · {v.variation}
-                  </span>
-                ))
+                pr.variations.map((v, i) => {
+                  const href = pr.previewUrl
+                    ? `${pr.previewUrl}/${v.previewPath}`
+                    : null;
+                  const pill = (
+                    <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-medium text-teal-700">
+                      {v.screen} · Round {v.round} · {v.variation}
+                    </span>
+                  );
+                  return href ? (
+                    <a
+                      key={i}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {pill}
+                    </a>
+                  ) : (
+                    <span key={i}>{pill}</span>
+                  );
+                })
               )}
             </div>
 
-            <div className="mt-4">
+            <div className="mt-4 flex flex-wrap items-center gap-4">
+              {pr.previewUrl && (
+                <a
+                  href={pr.previewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-md bg-teal-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-800"
+                >
+                  Open design
+                </a>
+              )}
               <a
                 href={pr.url}
                 target="_blank"
