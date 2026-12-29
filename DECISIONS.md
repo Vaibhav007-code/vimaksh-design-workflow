@@ -18,3 +18,25 @@
 - Panel: choose one theme (light or dark) and set colours properly; dark mode currently makes some text unreadable
 
 
+
+## Problem: the panel couldn't find the preview link
+
+What we wanted: each pull request in the panel should have an "Open design"
+button that opens that branch's live preview, so reviewers can see the new
+screen before it is merged.
+
+What went wrong: the panel needed the preview URL, but GitHub didn't have it
+anywhere. We checked the PR comments (no Vercel bot comment), the commit
+status (empty), and the deployments list (empty). So the panel had no way to
+know the preview link from GitHub.
+
+What we did: asked Vercel directly. The panel's API route now calls
+https://api.vercel.com/v7/deployments?branch=<branch>, takes the ready
+deployment's URL, and uses it. That needed a Vercel token (VERCEL_TOKEN),
+kept in .env.local locally and in the panel project's environment variables
+on Vercel.
+
+One more thing: Vercel was not building previews for the PR branch at all.
+The reason was the commit author email was the placeholder
+your-email@example.com, which does not match a GitHub account. We rebased the
+branch with the real email and the preview appeared.
