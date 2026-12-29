@@ -15,3 +15,4 @@
 ## Fix later (layout)
 - Compare page: three cards sit at the far left, uneven white space on the right
 - White space on the right of other pages (check globals.css and layout.tsx)
+- Panel: choose one theme (light or dark) and set colours properly; dark mode currently makes some text unreadable
