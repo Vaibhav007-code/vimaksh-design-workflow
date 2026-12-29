@@ -40,3 +40,38 @@ One more thing: Vercel was not building previews for the PR branch at all.
 The reason was the commit author email was the placeholder
 your-email@example.com, which does not match a GitHub account. We rebased the
 branch with the real email and the preview appeared.
+
+## Comments: storage and shape
+
+What we wanted: leave a comment on a variation, reply to it, and mark it
+resolved. A comment stays with the variation it was made on.
+
+What we did: stored comments in Supabase (Postgres). One table:
+
+  comments
+    id, pr_number, variation, body, parent_id, resolved, author, created_at
+
+- A comment belongs to (pr_number, variation) - that is what "stays with the
+  variation" means, even if the PR is updated later.
+- parent_id is null for a top-level comment; a non-null parent_id is a reply.
+- resolved is a boolean on the top-level comment.
+- author is hardcoded to "Reviewer" for the demo (no login - the brief says
+  leave out roles).
+
+API: /api/comments
+- GET ?pr=1&variation=V2A -> threads (top-level with replies nested)
+- POST { pr, variation, body, parentId? } -> new comment or reply
+- PATCH { id, resolved } -> resolve or unresolve
+
+Two setup things that bit us:
+- Supabase no longer auto-grants new tables to the anon role. Needed
+  grant select, insert, update on public.comments to anon, authenticated;
+  plus grant usage, select on sequences (for the identity id column).
+  Without it: "permission denied for table comments".
+- The Supabase client helper (lib/supabase.ts) ended up nested in the wrong
+  folder once (apps/panel/apps/panel/lib) because a command ran from inside
+  apps/panel with an apps/panel prefix. Moved to apps/panel/lib/supabase.ts.
+
+UI: under each variation pill there is a "Comments" toggle. It expands an
+inline thread list with Reply and Resolve buttons and an input for a new
+comment. One variation's comments open at a time.
