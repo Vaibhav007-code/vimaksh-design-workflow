@@ -35,7 +35,7 @@ type Comment = {
 type Thread = Comment & { replies: Comment[] };
 
 type Decision = {
-  id: number;
+  id?: number;
   pr_number: number;
   variation: string;
   decision: "picked" | "final";
@@ -83,44 +83,61 @@ function CommentsSection({
   };
 
   if (threads === null) {
-    return <div className="mt-3 text-xs text-gray-400">Loading comments…</div>;
+    return (
+      <div className="mt-3 text-xs text-[color:var(--color-muted)]">
+        Loading comments…
+      </div>
+    );
   }
 
   return (
-    <div className="mt-3 border-t border-gray-100 pt-3">
+    <div className="mt-4 pt-4 border-t border-[color:var(--color-border)]">
       {threads.length === 0 && (
-        <div className="text-xs text-gray-400">No comments yet.</div>
+        <div className="text-xs text-[color:var(--color-muted)]">
+          No comments yet. Be the first to give feedback.
+        </div>
       )}
 
       <div className="space-y-3">
         {threads.map((t) => (
           <div
             key={t.id}
-            className={`rounded-md border p-3 text-sm ${
+            className={`rounded-lg border p-3 text-sm ${
               t.resolved
-                ? "border-gray-200 bg-gray-50"
-                : "border-gray-200 bg-white"
+                ? "border-[color:var(--color-border)] bg-[color:var(--color-bg)]"
+                : "border-[color:var(--color-border)] bg-white border-l-2 border-l-[color:var(--color-accent)]"
             }`}
           >
             <div className="flex items-start justify-between gap-3">
-              <div>
-                <span className="text-xs text-gray-500">{t.author}</span>
-                <p className="mt-1 text-gray-900">{t.body}</p>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-medium text-[color:var(--color-muted)]">
+                    {t.author}
+                  </span>
+                  {t.resolved && (
+                    <span className="rounded-full bg-[color:var(--color-success)]/15 px-1.5 py-0.5 text-[10px] font-medium text-[color:var(--color-success)]">
+                      Resolved
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 text-[color:var(--color-text)]">{t.body}</p>
               </div>
               <button
                 onClick={() => toggleResolved(t.id, !t.resolved)}
-                className="shrink-0 rounded px-2 py-0.5 text-xs font-medium text-gray-600 hover:bg-gray-100"
+                className="shrink-0 rounded-md px-2 py-1 text-xs font-medium text-[color:var(--color-muted)] hover:bg-[color:var(--color-bg)] hover:text-[color:var(--color-text)] transition-colors"
               >
-                {t.resolved ? "Resolved" : "Resolve"}
+                {t.resolved ? "Reopen" : "Resolve"}
               </button>
             </div>
 
             {t.replies.length > 0 && (
-              <div className="mt-3 ml-4 space-y-2 border-l border-gray-200 pl-3">
+              <div className="mt-3 ml-3 space-y-2 border-l-2 border-[color:var(--color-border)] pl-3">
                 {t.replies.map((r) => (
                   <div key={r.id} className="text-sm">
-                    <span className="text-xs text-gray-500">{r.author}</span>
-                    <p className="text-gray-900">{r.body}</p>
+                    <span className="text-xs text-[color:var(--color-muted)]">
+                      {r.author}
+                    </span>
+                    <p className="text-[color:var(--color-text)]">{r.body}</p>
                   </div>
                 ))}
               </div>
@@ -132,7 +149,7 @@ function CommentsSection({
                   value={replyBody}
                   onChange={(e) => setReplyBody(e.target.value)}
                   placeholder="Write a reply…"
-                  className="flex-1 rounded border border-gray-300 px-2 py-1 text-sm text-gray-900"
+                  className="flex-1 rounded-md border border-[color:var(--color-border)] bg-white px-2.5 py-1.5 text-sm text-[color:var(--color-text)] outline-none focus:border-[color:var(--color-primary)]"
                 />
                 <button
                   onClick={async () => {
@@ -141,7 +158,7 @@ function CommentsSection({
                     setReplyBody("");
                     setReplyTo(null);
                   }}
-                  className="rounded bg-teal-700 px-3 py-1 text-xs font-medium text-white"
+                  className="rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[color:var(--color-primary-hover)] transition-colors"
                 >
                   Reply
                 </button>
@@ -150,7 +167,7 @@ function CommentsSection({
                     setReplyTo(null);
                     setReplyBody("");
                   }}
-                  className="rounded px-2 py-1 text-xs text-gray-500"
+                  className="rounded-md px-2 py-1.5 text-xs text-[color:var(--color-muted)] hover:text-[color:var(--color-text)]"
                 >
                   Cancel
                 </button>
@@ -158,7 +175,7 @@ function CommentsSection({
             ) : (
               <button
                 onClick={() => setReplyTo(t.id)}
-                className="mt-2 text-xs text-teal-700 hover:underline"
+                className="mt-2 text-xs font-medium text-[color:var(--color-primary)] hover:underline"
               >
                 Reply
               </button>
@@ -172,7 +189,7 @@ function CommentsSection({
           value={newBody}
           onChange={(e) => setNewBody(e.target.value)}
           placeholder="Add a comment…"
-          className="flex-1 rounded border border-gray-300 px-2 py-1 text-sm text-gray-900"
+          className="flex-1 rounded-md border border-[color:var(--color-border)] bg-white px-2.5 py-1.5 text-sm text-[color:var(--color-text)] outline-none focus:border-[color:var(--color-primary)]"
         />
         <button
           onClick={async () => {
@@ -180,7 +197,7 @@ function CommentsSection({
             await post(newBody);
             setNewBody("");
           }}
-          className="rounded bg-teal-700 px-3 py-1 text-xs font-medium text-white"
+          className="rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[color:var(--color-primary-hover)] transition-colors"
         >
           Comment
         </button>
@@ -193,12 +210,12 @@ function DecideButtons({
   pr,
   variation,
   decisions,
-  reload,
+  onToggle,
 }: {
   pr: number;
   variation: string;
   decisions: Decision[];
-  reload: () => void;
+  onToggle: (pr: number, variation: string, kind: "picked" | "final") => void;
 }) {
   const picked = decisions.some(
     (d) =>
@@ -209,51 +226,34 @@ function DecideButtons({
       d.pr_number === pr && d.variation === variation && d.decision === "final"
   );
 
-  const toggle = async (decision: "picked" | "final", active: boolean) => {
-    if (active) {
-      await fetch("/api/decisions", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pr, variation, decision }),
-      });
-    } else {
-      await fetch("/api/decisions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pr, variation, decision }),
-      });
-    }
-    reload();
-  };
-
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-2">
-      {picked && (
-        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
-          Picked for next round
+    <div className="mt-3 flex flex-wrap items-center gap-2">
+      {picked && !final && (
+        <span className="rounded-full bg-[color:var(--color-accent)] px-2.5 py-0.5 text-xs font-medium text-white">
+          Picked
         </span>
       )}
       {final && (
-        <span className="rounded-full bg-teal-700 px-2 py-0.5 text-xs font-medium text-white">
+        <span className="rounded-full bg-[color:var(--color-primary)] px-2.5 py-0.5 text-xs font-medium text-white">
           Final
         </span>
       )}
       <button
-        onClick={() => toggle("picked", picked)}
-        className={`rounded px-2 py-0.5 text-xs font-medium ${
+        onClick={() => onToggle(pr, variation, "picked")}
+        className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
           picked
-            ? "bg-amber-100 text-amber-800 hover:bg-amber-200"
-            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+            ? "bg-[color:var(--color-accent)]/30 text-[color:var(--color-text)] hover:bg-[color:var(--color-accent)]/40"
+            : "border border-[color:var(--color-border)] bg-white text-[color:var(--color-text)] hover:border-[color:var(--color-primary)]"
         }`}
       >
         {picked ? "Unpick" : "Pick for next round"}
       </button>
       <button
-        onClick={() => toggle("final", final)}
-        className={`rounded px-2 py-0.5 text-xs font-medium ${
+        onClick={() => onToggle(pr, variation, "final")}
+        className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
           final
-            ? "bg-teal-700 text-white hover:bg-teal-800"
-            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+            ? "bg-[color:var(--color-primary)] text-white hover:bg-[color:var(--color-primary-hover)]"
+            : "border border-[color:var(--color-border)] bg-white text-[color:var(--color-text)] hover:border-[color:var(--color-primary)]"
         }`}
       >
         {final ? "Unmark final" : "Mark final"}
@@ -285,20 +285,68 @@ export default function PanelPage() {
     loadDecisions();
   }, []);
 
+  const onToggle = (
+    pr: number,
+    variation: string,
+    kind: "picked" | "final"
+  ) => {
+    const active = decisions.some(
+      (d) =>
+        d.pr_number === pr && d.variation === variation && d.decision === kind
+    );
+    const next = !active;
+
+    // Optimistic update (exclusive rules matching API)
+    setDecisions((prev) => {
+      let nextArr = [...prev];
+      if (kind === "final") {
+        nextArr = nextArr.filter(
+          (d) => d.decision !== "final" && d.decision !== "picked"
+        );
+        if (next) nextArr.push({ pr_number: pr, variation, decision: "final" });
+        return nextArr;
+      }
+      // picked
+      const round = variation.match(/^V(\d+)/)?.[1];
+      if (round) {
+        nextArr = nextArr.filter(
+          (d) =>
+            !(
+              d.decision === "picked" &&
+              String(d.variation).startsWith(`V${round}`)
+            )
+        );
+      }
+      if (next) nextArr.push({ pr_number: pr, variation, decision: "picked" });
+      return nextArr;
+    });
+
+    // Background network call
+    fetch("/api/decisions", {
+      method: next ? "POST" : "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pr, variation, decision: kind }),
+    }).finally(() => loadDecisions());
+  };
+
   if (error) {
     return (
-      <main className="mx-auto max-w-4xl px-6 py-12">
+      <main className="mx-auto max-w-5xl px-6 py-12">
         <h1 className="text-2xl font-semibold">Central panel</h1>
-        <p className="mt-4 text-sm text-red-600">Error: {error}</p>
+        <p className="mt-4 text-sm text-[color:var(--color-danger)]">
+          Error: {error}
+        </p>
       </main>
     );
   }
 
   if (items === null) {
     return (
-      <main className="mx-auto max-w-4xl px-6 py-12">
+      <main className="mx-auto max-w-5xl px-6 py-12">
         <h1 className="text-2xl font-semibold">Central panel</h1>
-        <p className="mt-4 text-sm text-gray-500">Loading…</p>
+        <p className="mt-4 text-sm text-[color:var(--color-muted)]">
+          Loading…
+        </p>
       </main>
     );
   }
@@ -329,158 +377,210 @@ export default function PanelPage() {
     )
   ).length;
 
-  return (
-    <main className="mx-auto max-w-4xl px-6 py-12">
-      <h1 className="text-2xl font-semibold text-gray-900">Central panel</h1>
-      <p className="mt-1 text-sm text-gray-500">
-        Every pull request for the design app, as a version of a screen.
-      </p>
+  const stats = [
+    {
+      label: "Needs feedback",
+      value: needsFeedback,
+      hint: "unresolved comments",
+      dot: "bg-[color:var(--color-danger)]",
+      text: "text-[color:var(--color-danger)]",
+    },
+    {
+      label: "No feedback yet",
+      value: noFeedbackYet,
+      hint: "waiting for review",
+      dot: "bg-[color:var(--color-accent)]",
+      text: "text-[color:var(--color-accent)]",
+    },
+    {
+      label: "Picked",
+      value: pickedCount,
+      hint: "for next round",
+      dot: "bg-[color:var(--color-text)]",
+      text: "text-[color:var(--color-text)]",
+    },
+    {
+      label: "Final",
+      value: finalCount,
+      hint: "in playground",
+      dot: "bg-[color:var(--color-success)]",
+      text: "text-[color:var(--color-success)]",
+    },
+  ];
 
-      <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4">
-          <div className="text-xs uppercase tracking-wide text-red-700">
-            Needs feedback
-          </div>
-          <div className="mt-1 text-2xl font-semibold text-red-900">
-            {needsFeedback}
-          </div>
-          <div className="text-xs text-red-700">unresolved comments</div>
+  return (
+    <main className="mx-auto max-w-5xl px-6 py-10">
+      <header className="pb-6 border-b border-[color:var(--color-border)]">
+        <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[color:var(--color-muted)]">
+          <span className="inline-block h-2 w-2 rounded-full bg-[color:var(--color-primary)]" />
+          Central panel
         </div>
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
-          <div className="text-xs uppercase tracking-wide text-amber-700">
-            No feedback yet
-          </div>
-          <div className="mt-1 text-2xl font-semibold text-amber-900">
-            {noFeedbackYet}
-          </div>
-          <div className="text-xs text-amber-700">no comments at all</div>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight">
+          Pull requests as versions of a screen
+        </h1>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-[color:var(--color-muted)]">
+            Every pull request for the design app, with its variations and
+            review status.
+          </p>
+          <a
+            href="https://vimaksh-design-workflow.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm font-medium text-[color:var(--color-primary)] hover:underline"
+          >
+            Open design app ↗
+          </a>
         </div>
-        <div className="rounded-lg border border-amber-200 bg-white p-4">
-          <div className="text-xs uppercase tracking-wide text-gray-600">
-            Picked
-          </div>
-          <div className="mt-1 text-2xl font-semibold text-gray-900">
-            {pickedCount}
-          </div>
-          <div className="text-xs text-gray-500">for next round</div>
+      </header>
+
+      <section className="mt-6 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-sm">
+        <div className="grid grid-cols-2 sm:grid-cols-4 divide-y divide-[color:var(--color-border)] sm:divide-y-0 sm:divide-x">
+          {stats.map((s) => (
+            <div key={s.label} className="p-4">
+              <div className="flex items-center gap-1.5">
+                <span className={`inline-block h-1.5 w-1.5 rounded-full ${s.dot}`} />
+                <span className="text-[11px] font-medium uppercase tracking-wider text-[color:var(--color-muted)]">
+                  {s.label}
+                </span>
+              </div>
+              <div className={`mt-2 text-3xl font-semibold tabular-nums ${s.text}`}>
+                {s.value}
+              </div>
+              <div className="mt-0.5 text-xs text-[color:var(--color-muted)]">
+                {s.hint}
+              </div>
+            </div>
+          ))}
         </div>
-        <div className="rounded-lg border border-teal-200 bg-teal-50 p-4">
-          <div className="text-xs uppercase tracking-wide text-teal-700">
-            Final
-          </div>
-          <div className="mt-1 text-2xl font-semibold text-teal-900">
-            {finalCount}
-          </div>
-          <div className="text-xs text-teal-700">in playground</div>
-        </div>
-      </div>
+      </section>
 
       {items.length === 0 && (
-        <p className="mt-8 text-sm text-gray-500">No open pull requests.</p>
+        <div className="mt-8 rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-8 text-sm text-[color:var(--color-muted)]">
+          No open pull requests. Open one on the design app to see it here.
+        </div>
       )}
 
-      <div className="mt-8 grid gap-4">
+      <div className="mt-6 space-y-4">
         {items.map((pr) => (
-          <div
+          <article
             key={pr.number}
-            className="rounded-lg border border-gray-200 bg-white p-5"
+            className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-sm overflow-hidden"
           >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <div className="text-sm text-gray-500">
-                  PR #{pr.number} · {pr.author}
+            <div className="p-5">
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-md bg-[color:var(--color-bg)] px-2 py-0.5 font-mono text-xs text-[color:var(--color-muted)]">
+                      PR #{pr.number}
+                    </span>
+                    <span className="text-xs text-[color:var(--color-muted)]">
+                      by {pr.author}
+                    </span>
+                  </div>
+                  <h2 className="mt-2 text-lg font-semibold tracking-tight">
+                    {pr.title}
+                  </h2>
                 </div>
-                <div className="mt-1 font-medium text-gray-900">
-                  {pr.title}
-                </div>
-              </div>
-              <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700">
-                {pr.state}
-              </span>
-            </div>
-
-            <div className="mt-4 space-y-3">
-              {pr.variations.length === 0 ? (
-                <span className="text-xs text-gray-400">
-                  No screen variations detected
+                <span className="shrink-0 rounded-full bg-[color:var(--color-success)]/15 px-2.5 py-0.5 text-xs font-medium text-[color:var(--color-success)]">
+                  {pr.state}
                 </span>
-              ) : (
-                pr.variations.map((v, i) => {
-                  const key = `${pr.number}-${v.variation}`;
-                  const href = pr.previewUrl
-                    ? `${pr.previewUrl}/${v.previewPath}`
-                    : null;
-                  return (
-                    <div key={i}>
-                      <div className="flex flex-wrap items-center gap-2">
-                        {href ? (
-                          <a
-                            href={href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-medium text-teal-700">
+              </div>
+
+              <div className="mt-5 space-y-4">
+                {pr.variations.length === 0 ? (
+                  <span className="text-xs text-[color:var(--color-muted)]">
+                    No screen variations detected
+                  </span>
+                ) : (
+                  pr.variations.map((v, i) => {
+                    const key = `${pr.number}-${v.variation}`;
+                    const href = pr.previewUrl
+                      ? `${pr.previewUrl}/${v.previewPath}`
+                      : null;
+                    return (
+                      <div
+                        key={i}
+                        className="rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-bg)]/50 p-4"
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          {href ? (
+                            <a
+                              href={href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="group"
+                            >
+                              <span className="inline-flex items-center gap-1.5 rounded-full bg-[color:var(--color-primary)]/10 px-3 py-1 text-xs font-semibold text-[color:var(--color-primary)] group-hover:bg-[color:var(--color-primary)] group-hover:text-white transition-colors">
+                                {v.screen} · Round {v.round} · {v.variation}
+                                <span aria-hidden>↗</span>
+                              </span>
+                            </a>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[color:var(--color-primary)]/10 px-3 py-1 text-xs font-semibold text-[color:var(--color-primary)]">
                               {v.screen} · Round {v.round} · {v.variation}
                             </span>
-                          </a>
-                        ) : (
-                          <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-medium text-teal-700">
-                            {v.screen} · Round {v.round} · {v.variation}
-                          </span>
-                        )}
-                        {v.comments.total > 0 ? (
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                              v.comments.unresolved > 0
-                                ? "bg-red-100 text-red-700"
-                                : "bg-gray-100 text-gray-600"
-                            }`}
+                          )}
+
+                          {v.comments.total > 0 ? (
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                                v.comments.unresolved > 0
+                                  ? "bg-[color:var(--color-danger)]/15 text-[color:var(--color-danger)]"
+                                  : "bg-[color:var(--color-bg)] text-[color:var(--color-muted)]"
+                              }`}
+                            >
+                              {v.comments.unresolved > 0
+                                ? `${v.comments.unresolved} unresolved`
+                                : `${v.comments.total} resolved`}
+                            </span>
+                          ) : (
+                            <span className="rounded-full bg-[color:var(--color-accent)]/20 px-2.5 py-0.5 text-xs font-medium text-[color:var(--color-text)]">
+                              No feedback yet
+                            </span>
+                          )}
+
+                          <button
+                            onClick={() =>
+                              setOpenComments(openComments === key ? null : key)
+                            }
+                            className="ml-auto cursor-pointer text-xs font-medium text-[color:var(--color-primary)] hover:underline"
                           >
-                            {v.comments.unresolved > 0
-                              ? `${v.comments.unresolved} unresolved`
-                              : `${v.comments.total} resolved`}
-                          </span>
-                        ) : (
-                          <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
-                            No feedback yet
-                          </span>
-                        )}
-                        <button
-                          onClick={() =>
-                            setOpenComments(openComments === key ? null : key)
-                          }
-                          className="text-xs text-gray-500 hover:text-gray-900"
-                        >
-                          {openComments === key ? "Hide comments" : "Comments"}
-                        </button>
-                      </div>
+                            {openComments === key
+                              ? "Hide comments"
+                              : v.comments.total > 0
+                              ? `Comments (${v.comments.total})`
+                              : "Comment"}
+                          </button>
+                        </div>
 
-                      <DecideButtons
-                        pr={pr.number}
-                        variation={v.variation}
-                        decisions={decisions}
-                        reload={loadDecisions}
-                      />
-
-                      {openComments === key && (
-                        <CommentsSection
+                        <DecideButtons
                           pr={pr.number}
                           variation={v.variation}
+                          decisions={decisions}
+                          onToggle={onToggle}
                         />
-                      )}
-                    </div>
-                  );
-                })
-              )}
+
+                        {openComments === key && (
+                          <CommentsSection
+                            pr={pr.number}
+                            variation={v.variation}
+                          />
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4 border-t border-[color:var(--color-border)] bg-[color:var(--color-bg)]/40 px-5 py-3">
               {pr.previewUrl && (
                 <a
                   href={pr.previewUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-md bg-teal-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-800"
+                  className="rounded-md bg-[color:var(--color-primary)] px-3.5 py-1.5 text-sm font-medium text-white hover:bg-[color:var(--color-primary-hover)] transition-colors"
                 >
                   Open design
                 </a>
@@ -489,12 +589,12 @@ export default function PanelPage() {
                 href={pr.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-teal-700 underline"
+                className="text-sm text-[color:var(--color-muted)] hover:text-[color:var(--color-primary)]"
               >
-                View pull request on GitHub
+                View pull request on GitHub →
               </a>
             </div>
-          </div>
+          </article>
         ))}
       </div>
     </main>

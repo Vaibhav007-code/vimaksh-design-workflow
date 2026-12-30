@@ -1,20 +1,17 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { supabase } from "@/lib/supabase";
+import VariationCard from "./VariationCard";
+import { DecisionsProvider, type Decision } from "./DecisionsProvider";
 
 export const instant = false;
 
 const OWNER = "Vaibhav007-code";
 const REPO = "vimaksh-design-workflow";
 
-type Decision = {
-  pr_number: number;
-  variation: string;
-  decision: "picked" | "final";
-};
-
-type VariationCard = {
+type VariationCardData = {
   name: string;
+  pr: number;
   href: string | null;
   external?: boolean;
   note?: string;
@@ -60,7 +57,7 @@ async function RoundsList() {
     .from("decisions")
     .select("pr_number, variation, decision");
 
-  const decisions: Decision[] = data ?? [];
+  const decisions: Decision[] = (data ?? []) as Decision[];
 
   const token = process.env.GITHUB_TOKEN;
   let v2aHref: string | null = null;
@@ -75,20 +72,32 @@ async function RoundsList() {
     // leave null
   }
 
-  const rounds: { round: number; variations: VariationCard[] }[] = [
+  const rounds: {
+    round: number;
+    title: string;
+    description: string;
+    variations: VariationCardData[];
+  }[] = [
     {
       round: 1,
+      title: "Round 1 — first set of variations",
+      description:
+        "Three directions to explore. Click a card to pick it and take it forward to Round 2.",
       variations: [
-        { name: "V1A", href: "/screens/booking/round-1/v1a" },
-        { name: "V1B", href: "/screens/booking/round-1/v1b" },
-        { name: "V1C", href: "/screens/booking/round-1/v1c" },
+        { name: "V1A", pr: 0, href: "/screens/booking/round-1/v1a" },
+        { name: "V1B", pr: 0, href: "/screens/booking/round-1/v1b" },
+        { name: "V1C", pr: 0, href: "/screens/booking/round-1/v1c" },
       ],
     },
     {
       round: 2,
+      title: "Round 2 — built from the picked variation",
+      description:
+        "A new round started from the variation picked in Round 1. More variations can be added here if needed.",
       variations: [
         {
           name: "V2A",
+          pr: 1,
           href: v2aHref,
           external: true,
           note: "On PR #1",
@@ -98,101 +107,62 @@ async function RoundsList() {
   ];
 
   const isDecided = (variation: string, kind: "picked" | "final") =>
-    decisions.some(
-      (d) => d.variation === variation && d.decision === kind
-    );
+    decisions.some((d) => d.variation === variation && d.decision === kind);
+
+  const pickedInRound1 = rounds[0].variations.find((v) =>
+    isDecided(v.name, "picked")
+  );
 
   return (
-    <div className="space-y-6">
-      {rounds.map((r) => (
-        <section
-          key={r.round}
-          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-sm"
-        >
-          <div className="flex items-center gap-2 mb-4">
-            <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[color:var(--color-bg)] text-xs font-semibold text-[color:var(--color-muted)]">
-              {r.round}
-            </span>
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-[color:var(--color-muted)]">
-              Round {r.round}
-            </h2>
-          </div>
-
-          <div className="flex flex-wrap gap-3">
-            {r.variations.map((v) => {
-              const picked = isDecided(v.name, "picked");
-              const final = isDecided(v.name, "final");
-
-              const classes = [
-                "rounded-lg border-2 px-5 py-4 min-w-[160px] text-left transition-colors",
-                final
-                  ? "border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-white"
-                  : picked
-                  ? "border-[color:var(--color-accent)] bg-white"
-                  : v.href
-                  ? "border-[color:var(--color-border)] bg-white hover:border-[color:var(--color-primary)]"
-                  : "border-dashed border-[color:var(--color-border)] bg-[color:var(--color-bg)] opacity-70",
-              ].join(" ");
-
-              const inner = (
-                <>
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="text-lg font-semibold">{v.name}</div>
-                    {v.external && (
-                      <span
-                        className={`text-xs ${
-                          final ? "text-white/80" : "text-[color:var(--color-muted)]"
-                        }`}
-                        aria-hidden
-                      >
-                        ↗
-                      </span>
-                    )}
+    <DecisionsProvider initial={decisions}>
+      <div className="space-y-8">
+        {rounds.map((r, ri) => (
+          <div key={r.round}>
+            <section className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-sm">
+              <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-xs font-semibold text-white">
+                      {r.round}
+                    </span>
+                    <h2 className="text-base font-semibold">{r.title}</h2>
                   </div>
-                  <div
-                    className={`text-xs mt-1 ${
-                      final ? "text-white/80" : "text-[color:var(--color-muted)]"
-                    }`}
-                  >
-                    {final
-                      ? "Final · in playground"
-                      : picked
-                      ? "Picked for next round"
-                      : v.href
-                      ? v.note
-                        ? `Open preview · ${v.note}`
-                        : "Open full size"
-                      : "On PR #1 — open in panel"}
-                  </div>
-                </>
-              );
-
-              return v.href ? (
-                v.external ? (
-                  <a
-                    key={v.name}
-                    href={v.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={classes}
-                  >
-                    {inner}
-                  </a>
-                ) : (
-                  <Link key={v.name} href={v.href} className={classes}>
-                    {inner}
-                  </Link>
-                )
-              ) : (
-                <div key={v.name} className={classes}>
-                  {inner}
+                  <p className="mt-1.5 text-sm text-[color:var(--color-muted)] max-w-2xl">
+                    {r.description}
+                  </p>
                 </div>
-              );
-            })}
+                {r.round === 2 && pickedInRound1 && (
+                  <span className="rounded-full bg-[color:var(--color-accent)]/20 px-2.5 py-1 text-xs font-medium">
+                    Started from {pickedInRound1.name}
+                  </span>
+                )}
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {r.variations.map((v) => (
+                  <VariationCard
+                    key={v.name}
+                    name={v.name}
+                    pr={v.pr}
+                    href={v.href}
+                    external={v.external}
+                    note={v.note}
+                  />
+                ))}
+              </div>
+            </section>
+
+            {ri < rounds.length - 1 && (
+              <div className="flex items-center justify-center py-3 text-[color:var(--color-muted)]">
+                <span className="text-xs uppercase tracking-wider">
+                  ↓ pick one to move to the next round ↓
+                </span>
+              </div>
+            )}
           </div>
-        </section>
-      ))}
-    </div>
+        ))}
+      </div>
+    </DecisionsProvider>
   );
 }
 
@@ -205,11 +175,12 @@ export default function BookingScreenPage() {
           Booking screen
         </div>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">
-          Every round and variation
+          How the booking screen moved through rounds
         </h1>
-        <p className="mt-2 text-[color:var(--color-muted)]">
-          The picked variation is highlighted; the final one goes to the
-          playground.
+        <p className="mt-3 max-w-2xl text-[color:var(--color-muted)]">
+          A screen moves on <strong>one picked variation at a time</strong>{" "}
+          until it is final. Click a card to pick it for the next round, or mark
+          it final to send it to the playground.
         </p>
       </header>
 
@@ -223,12 +194,18 @@ export default function BookingScreenPage() {
         <RoundsList />
       </Suspense>
 
-      <div className="mt-10">
+      <div className="mt-10 flex flex-wrap gap-3">
         <Link
           href="/playground"
-          className="inline-flex items-center gap-2 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-5 py-3 text-sm font-medium hover:border-[color:var(--color-primary)]"
+          className="inline-flex items-center gap-2 rounded-lg bg-[color:var(--color-primary)] px-5 py-3 text-sm font-medium text-white hover:bg-[color:var(--color-primary-hover)]"
         >
           Go to playground <span aria-hidden>→</span>
+        </Link>
+        <Link
+          href="/screens/booking/round-1/compare"
+          className="inline-flex items-center gap-2 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-5 py-3 text-sm font-medium hover:border-[color:var(--color-primary)]"
+        >
+          Compare Round 1 side by side
         </Link>
       </div>
     </main>

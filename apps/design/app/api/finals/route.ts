@@ -49,6 +49,13 @@ async function getPreviewUrl(branch: string): Promise<string | null> {
   }
 }
 
+// Map variation -> local path on main, for finals that live on main (pr=0)
+const MAIN_PATHS: Record<string, string> = {
+  V1A: "/screens/booking/round-1/v1a",
+  V1B: "/screens/booking/round-1/v1b",
+  V1C: "/screens/booking/round-1/v1c",
+};
+
 export async function GET() {
   const token = process.env.GITHUB_TOKEN;
   const { data, error } = await supabase
@@ -60,6 +67,16 @@ export async function GET() {
 
   const finals = await Promise.all(
     (data ?? []).map(async (f: any) => {
+      // Finals on main (pr_number = 0): use the local route path
+      if (!f.pr_number || f.pr_number === 0) {
+        const path = MAIN_PATHS[f.variation] ?? null;
+        return {
+          ...f,
+          previewUrl: null,
+          previewPath: path,
+        };
+      }
+
       let branch: string | null = null;
       let previewPath: string | null = null;
       try {
@@ -78,7 +95,7 @@ export async function GET() {
           }
         }
       } catch {
-        // leave branch / previewPath null
+        // leave null
       }
 
       const previewUrl = branch ? await getPreviewUrl(branch) : null;

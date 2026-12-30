@@ -1,138 +1,116 @@
 import Link from "next/link";
-import { Suspense } from "react";
-import { supabase } from "@/lib/supabase";
 
-type Decision = {
-  pr_number: number;
-  variation: string;
-  decision: "picked" | "final";
-};
-
-type VariationCard = {
-  name: string;
-  href: string | null;
-};
-
-const rounds: { round: number; variations: VariationCard[] }[] = [
-  {
-    round: 1,
-    variations: [
-      { name: "V1A", href: "/screens/booking/round-1/v1a" },
-      { name: "V1B", href: "/screens/booking/round-1/v1b" },
-      { name: "V1C", href: "/screens/booking/round-1/v1c" },
-    ],
-  },
-  {
-    round: 2,
-    variations: [
-      { name: "V2A", href: null },
-    ],
-  },
-];
-
-async function RoundsList() {
-  const { data } = await supabase
-    .from("decisions")
-    .select("pr_number, variation, decision");
-
-  const decisions: Decision[] = data ?? [];
-
-  const isDecided = (variation: string, kind: "picked" | "final") =>
-    decisions.some(
-      (d) => d.variation === variation && d.decision === kind
-    );
-
+export default function Home() {
   return (
-    <div className="space-y-6">
-      {rounds.map((r) => (
-        <section
-          key={r.round}
-          className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5"
+    <main className="mx-auto max-w-4xl px-6 py-16">
+      <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[color:var(--color-muted)]">
+        <span className="inline-block h-2 w-2 rounded-full bg-[color:var(--color-primary)]" />
+        Paryatech Design
+      </div>
+      <h1 className="mt-3 text-3xl font-semibold tracking-tight">
+        Working screens in code
+      </h1>
+      <p className="mt-3 max-w-2xl text-[color:var(--color-muted)]">
+        One screen moves through rounds of variations until it is final. Every
+        version arrives here from a pull request, and is reviewed and decided in
+        the central panel.
+      </p>
+
+      <div className="mt-10 grid gap-4 sm:grid-cols-2">
+        <Link
+          href="/design-system"
+          className="group rounded-xl border border-[color:var(--color-border)] border-t-4 border-t-[color:var(--color-primary)] bg-[color:var(--color-surface)] p-5 shadow-sm hover:border-[color:var(--color-primary)] transition-colors"
         >
-          <h2 className="text-sm font-semibold text-[color:var(--color-muted)] uppercase tracking-wide">
-            Round {r.round}
-          </h2>
-
-          <div className="mt-4 flex flex-wrap gap-3">
-            {r.variations.map((v) => {
-              const picked = isDecided(v.name, "picked");
-              const final = isDecided(v.name, "final");
-
-              const classes = [
-                "rounded-lg border-2 px-5 py-4 min-w-[140px] text-left transition-colors",
-                final
-                  ? "border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-white"
-                  : picked
-                  ? "border-[color:var(--color-primary)] bg-white"
-                  : v.href
-                  ? "border-[color:var(--color-border)] bg-white hover:border-[color:var(--color-primary)]"
-                  : "border-dashed border-[color:var(--color-border)] bg-[color:var(--color-bg)] opacity-70",
-              ].join(" ");
-
-              const inner = (
-                <>
-                  <div className="text-lg font-semibold">{v.name}</div>
-                  <div
-                    className={`text-xs mt-1 ${
-                      final ? "text-white/80" : "text-[color:var(--color-muted)]"
-                    }`}
-                  >
-                    {final
-                      ? "Final · in playground"
-                      : picked
-                      ? "Picked for next round"
-                      : v.href
-                      ? "Open full size"
-                      : "On PR #1 — open in panel"}
-                  </div>
-                </>
-              );
-
-              return v.href ? (
-                <Link key={v.name} href={v.href} className={classes}>
-                  {inner}
-                </Link>
-              ) : (
-                <div key={v.name} className={classes}>
-                  {inner}
-                </div>
-              );
-            })}
+          <div className="flex items-center justify-between">
+            <span className="rounded-full bg-[color:var(--color-primary)]/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[color:var(--color-primary)]">
+              Phase 1
+            </span>
           </div>
-        </section>
-      ))}
-    </div>
-  );
-}
-
-export default function BookingScreenPage() {
-  return (
-    <main className="mx-auto max-w-5xl px-6 py-12">
-      <header className="mb-8">
-        <h1 className="text-3xl font-semibold tracking-tight">Booking screen</h1>
-        <p className="mt-2 text-[color:var(--color-muted)]">
-          Every round and variation of this screen. The picked variation is
-          highlighted; the final one goes to the playground.
-        </p>
-      </header>
-
-      <Suspense
-        fallback={
-          <div className="text-sm text-[color:var(--color-muted)]">
-            Loading rounds…
+          <div className="mt-3 text-lg font-semibold group-hover:text-[color:var(--color-primary)]">
+            Design system
           </div>
-        }
-      >
-        <RoundsList />
-      </Suspense>
+          <div className="mt-1 text-sm text-[color:var(--color-muted)]">
+            Tokens and finished components every screen is built from.
+          </div>
+        </Link>
 
-      <div className="mt-10">
+        <Link
+          href="/screens/booking"
+          className="group rounded-xl border border-[color:var(--color-border)] border-t-4 border-t-[color:var(--color-accent)] bg-[color:var(--color-surface)] p-5 shadow-sm hover:border-[color:var(--color-accent)] transition-colors"
+        >
+          <div className="flex items-center justify-between">
+            <span className="rounded-full bg-[color:var(--color-accent)]/20 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[color:var(--color-text)]">
+              Phase 2
+            </span>
+          </div>
+          <div className="mt-3 text-lg font-semibold group-hover:text-[color:var(--color-primary)]">
+            Booking screen — rounds
+          </div>
+          <div className="mt-1 text-sm text-[color:var(--color-muted)]">
+            Every round and variation, with the picked and final highlighted.
+          </div>
+        </Link>
+
+        <Link
+          href="/screens/booking/round-1/compare"
+          className="group rounded-xl border border-[color:var(--color-border)] border-t-4 border-t-[color:var(--color-success)] bg-[color:var(--color-surface)] p-5 shadow-sm hover:border-[color:var(--color-success)] transition-colors"
+        >
+          <div className="flex items-center justify-between">
+            <span className="rounded-full bg-[color:var(--color-success)]/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[color:var(--color-success)]">
+              Round 1
+            </span>
+          </div>
+          <div className="mt-3 text-lg font-semibold group-hover:text-[color:var(--color-primary)]">
+            Compare V1A · V1B · V1C
+          </div>
+          <div className="mt-1 text-sm text-[color:var(--color-muted)]">
+            Side by side, at phone and desktop width.
+          </div>
+        </Link>
+
         <Link
           href="/playground"
-          className="inline-block rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-5 py-3 text-sm font-medium hover:border-[color:var(--color-primary)]"
+          className="group rounded-xl border border-[color:var(--color-border)] border-t-4 border-t-[color:var(--color-text)]/50 bg-[color:var(--color-surface)] p-5 shadow-sm hover:border-[color:var(--color-primary)] transition-colors"
         >
-          Go to playground →
+          <div className="flex items-center justify-between">
+            <span className="rounded-full bg-[color:var(--color-bg)] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[color:var(--color-muted)]">
+              Phase 3
+            </span>
+          </div>
+          <div className="mt-3 text-lg font-semibold group-hover:text-[color:var(--color-primary)]">
+            Playground
+          </div>
+          <div className="mt-1 text-sm text-[color:var(--color-muted)]">
+            Final screens joined into one flow.
+          </div>
         </Link>
+
+        <a
+          href="https://vimaksh-design-workflow-kq54.vercel.app"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group rounded-xl border border-[color:var(--color-primary)]/40 border-t-4 border-t-[color:var(--color-primary)] bg-[color:var(--color-primary)]/5 p-5 shadow-sm hover:border-[color:var(--color-primary)] transition-colors sm:col-span-2"
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="rounded-full bg-[color:var(--color-primary)] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-white">
+                  Central panel
+                </span>
+                <span className="text-xs text-[color:var(--color-primary)]" aria-hidden>
+                  ↗
+                </span>
+              </div>
+              <div className="mt-3 text-lg font-semibold text-[color:var(--color-primary)]">
+                Review, comment, pick and mark final
+              </div>
+              <div className="mt-1 text-sm text-[color:var(--color-muted)]">
+                Every pull request arrives here automatically with its preview
+                link, comments and decisions.
+              </div>
+            </div>
+          </div>
+        </a>
       </div>
     </main>
   );

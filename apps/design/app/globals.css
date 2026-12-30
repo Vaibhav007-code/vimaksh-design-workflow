@@ -18,3 +18,14 @@ body {
   color: var(--color-text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
+
+/* Bare mode: hide site chrome for embedded previews (?bare=1) */
+body[data-bare="true"] header {
+  display: none;
+}
+
+body[data-bare="true"] main {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
