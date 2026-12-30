@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { supabase } from "@/lib/supabase";
 
 const OWNER = "Vaibhav007-code";
 const REPO = "vimaksh-design-workflow";
@@ -10,6 +11,11 @@ type Variation = {
   previewPath: string;
 };
 
+type CommentCount = {
+  total: number;
+  unresolved: number;
+};
+
 type PanelItem = {
   number: number;
   title: string;
@@ -18,7 +24,7 @@ type PanelItem = {
   state: string;
   url: string;
   previewUrl: string | null;
-  variations: Variation[];
+  variations: (Variation & { comments: CommentCount })[];
 };
 
 function parseVariation(path: string): Omit<Variation, "previewPath"> | null {
@@ -75,6 +81,10 @@ export async function GET() {
   try {
     const prs = await gh(`/repos/${OWNER}/${REPO}/pulls?state=open`, token);
 
+    const { data: allComments } = await supabase
+      .from("comments")
+      .select("pr_number, variation, resolved, parent_id");
+
     const items: PanelItem[] = await Promise.all(
       prs.map(async (pr: any) => {
         const files = await gh(
@@ -83,13 +93,19 @@ export async function GET() {
         );
         const variations = (files as { filename: string }[])
           .map((f) => parseVariation(f.filename))
-          .filter(
-            (v): v is Omit<Variation, "previewPath"> => v !== null
-          )
-          .map((v) => ({
-            ...v,
-            previewPath: `screens/${v.screen}/round-${v.round}/${v.variation.toLowerCase()}`,
-          }));
+          .filter((v): v is Omit<Variation, "previewPath"> => v !== null)
+          .map((v) => {
+            const previewPath = `screens/${v.screen}/round-${v.round}/${v.variation.toLowerCase()}`;
+            const matching = (allComments ?? []).filter(
+              (c: any) =>
+                c.pr_number === pr.number && c.variation === v.variation
+            );
+            const total = matching.length;
+            const unresolved = matching.filter(
+              (c: any) => !c.resolved && c.parent_id === null
+            ).length;
+            return { ...v, previewPath, comments: { total, unresolved } };
+          });
 
         const previewUrl = await getPreviewUrl(pr.head?.ref ?? "");
 

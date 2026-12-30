@@ -7,6 +7,7 @@ type Variation = {
   round: number;
   variation: string;
   previewPath: string;
+  comments: { total: number; unresolved: number };
 };
 
 type PanelItem = {
@@ -302,12 +303,77 @@ export default function PanelPage() {
     );
   }
 
+  const allVariations = items.flatMap((pr) =>
+    pr.variations.map((v) => ({ pr: pr.number, ...v }))
+  );
+  const needsFeedback = allVariations.filter(
+    (v) => v.comments.unresolved > 0
+  ).length;
+  const noFeedbackYet = allVariations.filter(
+    (v) => v.comments.total === 0
+  ).length;
+  const pickedCount = allVariations.filter((v) =>
+    decisions.some(
+      (d) =>
+        d.pr_number === v.pr &&
+        d.variation === v.variation &&
+        d.decision === "picked"
+    )
+  ).length;
+  const finalCount = allVariations.filter((v) =>
+    decisions.some(
+      (d) =>
+        d.pr_number === v.pr &&
+        d.variation === v.variation &&
+        d.decision === "final"
+    )
+  ).length;
+
   return (
     <main className="mx-auto max-w-4xl px-6 py-12">
       <h1 className="text-2xl font-semibold text-gray-900">Central panel</h1>
       <p className="mt-1 text-sm text-gray-500">
         Every pull request for the design app, as a version of a screen.
       </p>
+
+      <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="rounded-lg border border-red-200 bg-red-50 p-4">
+          <div className="text-xs uppercase tracking-wide text-red-700">
+            Needs feedback
+          </div>
+          <div className="mt-1 text-2xl font-semibold text-red-900">
+            {needsFeedback}
+          </div>
+          <div className="text-xs text-red-700">unresolved comments</div>
+        </div>
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+          <div className="text-xs uppercase tracking-wide text-amber-700">
+            No feedback yet
+          </div>
+          <div className="mt-1 text-2xl font-semibold text-amber-900">
+            {noFeedbackYet}
+          </div>
+          <div className="text-xs text-amber-700">no comments at all</div>
+        </div>
+        <div className="rounded-lg border border-amber-200 bg-white p-4">
+          <div className="text-xs uppercase tracking-wide text-gray-600">
+            Picked
+          </div>
+          <div className="mt-1 text-2xl font-semibold text-gray-900">
+            {pickedCount}
+          </div>
+          <div className="text-xs text-gray-500">for next round</div>
+        </div>
+        <div className="rounded-lg border border-teal-200 bg-teal-50 p-4">
+          <div className="text-xs uppercase tracking-wide text-teal-700">
+            Final
+          </div>
+          <div className="mt-1 text-2xl font-semibold text-teal-900">
+            {finalCount}
+          </div>
+          <div className="text-xs text-teal-700">in playground</div>
+        </div>
+      </div>
 
       {items.length === 0 && (
         <p className="mt-8 text-sm text-gray-500">No open pull requests.</p>
@@ -360,6 +426,23 @@ export default function PanelPage() {
                         ) : (
                           <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-medium text-teal-700">
                             {v.screen} · Round {v.round} · {v.variation}
+                          </span>
+                        )}
+                        {v.comments.total > 0 ? (
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                              v.comments.unresolved > 0
+                                ? "bg-red-100 text-red-700"
+                                : "bg-gray-100 text-gray-600"
+                            }`}
+                          >
+                            {v.comments.unresolved > 0
+                              ? `${v.comments.unresolved} unresolved`
+                              : `${v.comments.total} resolved`}
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
+                            No feedback yet
                           </span>
                         )}
                         <button
