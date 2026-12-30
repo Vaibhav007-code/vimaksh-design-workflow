@@ -33,6 +33,13 @@ type Comment = {
 
 type Thread = Comment & { replies: Comment[] };
 
+type Decision = {
+  id: number;
+  pr_number: number;
+  variation: string;
+  decision: "picked" | "final";
+};
+
 function CommentsSection({
   pr,
   variation,
@@ -181,10 +188,90 @@ function CommentsSection({
   );
 }
 
+function DecideButtons({
+  pr,
+  variation,
+  decisions,
+  reload,
+}: {
+  pr: number;
+  variation: string;
+  decisions: Decision[];
+  reload: () => void;
+}) {
+  const picked = decisions.some(
+    (d) =>
+      d.pr_number === pr && d.variation === variation && d.decision === "picked"
+  );
+  const final = decisions.some(
+    (d) =>
+      d.pr_number === pr && d.variation === variation && d.decision === "final"
+  );
+
+  const toggle = async (decision: "picked" | "final", active: boolean) => {
+    if (active) {
+      await fetch("/api/decisions", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pr, variation, decision }),
+      });
+    } else {
+      await fetch("/api/decisions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pr, variation, decision }),
+      });
+    }
+    reload();
+  };
+
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-2">
+      {picked && (
+        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+          Picked for next round
+        </span>
+      )}
+      {final && (
+        <span className="rounded-full bg-teal-700 px-2 py-0.5 text-xs font-medium text-white">
+          Final
+        </span>
+      )}
+      <button
+        onClick={() => toggle("picked", picked)}
+        className={`rounded px-2 py-0.5 text-xs font-medium ${
+          picked
+            ? "bg-amber-100 text-amber-800 hover:bg-amber-200"
+            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+        }`}
+      >
+        {picked ? "Unpick" : "Pick for next round"}
+      </button>
+      <button
+        onClick={() => toggle("final", final)}
+        className={`rounded px-2 py-0.5 text-xs font-medium ${
+          final
+            ? "bg-teal-700 text-white hover:bg-teal-800"
+            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+        }`}
+      >
+        {final ? "Unmark final" : "Mark final"}
+      </button>
+    </div>
+  );
+}
+
 export default function PanelPage() {
   const [items, setItems] = useState<PanelItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [openComments, setOpenComments] = useState<string | null>(null);
+  const [decisions, setDecisions] = useState<Decision[]>([]);
+
+  const loadDecisions = () => {
+    fetch("/api/decisions")
+      .then((r) => r.json())
+      .then((d) => setDecisions(d.decisions ?? []));
+  };
 
   useEffect(() => {
     fetch("/api/prs")
@@ -194,6 +281,7 @@ export default function PanelPage() {
         else setItems(d.items);
       })
       .catch((e) => setError(String(e)));
+    loadDecisions();
   }, []);
 
   if (error) {
@@ -283,6 +371,14 @@ export default function PanelPage() {
                           {openComments === key ? "Hide comments" : "Comments"}
                         </button>
                       </div>
+
+                      <DecideButtons
+                        pr={pr.number}
+                        variation={v.variation}
+                        decisions={decisions}
+                        reload={loadDecisions}
+                      />
+
                       {openComments === key && (
                         <CommentsSection
                           pr={pr.number}
