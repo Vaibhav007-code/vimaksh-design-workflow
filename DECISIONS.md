@@ -75,3 +75,20 @@ Two setup things that bit us:
 UI: under each variation pill there is a "Comments" toggle. It expands an
 inline thread list with Reply and Resolve buttons and an input for a new
 comment. One variation's comments open at a time.
+
+## Decide actions: picked and final
+
+- One more Supabase table: decisions
+    id, pr_number, variation, decision ('picked' | 'final'), created_at
+  Unique on (pr_number, variation, decision) so a variation is picked once
+  and marked final once.
+- API /api/decisions:
+    GET ?pr=1 -> list decisions
+    POST { pr, variation, decision } -> set (upsert)
+    DELETE { pr, variation, decision } -> unset
+- On the panel, under each variation pill: Pick for next round and Mark final
+  buttons, with an amber badge for picked and a teal badge for final.
+- RLS gotcha: upsert does an update, and we had select/insert/delete policies
+  but not update. Added a public update policy on decisions.
+- Panel theme fixed: globals.css now sets explicit light colours for html/body
+  and ignores the OS dark mode, so text and backgrounds always contrast.
