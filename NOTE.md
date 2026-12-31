@@ -11,6 +11,15 @@ One repo with two Next.js apps:
 
 Repo: `https://github.com/Vaibhav007-code/vimaksh-design-workflow`
 
+## Try it
+
+- Design app: https://vimaksh-design-workflow.vercel.app
+- Central panel: https://vimaksh-design-workflow-kq54.vercel.app
+
+The panel lists PR #1 (Booking · Round 2 · V2A). Click the variation pill to
+open its preview, open Comments to see the thread, Pick / Mark final, and the
+final screen appears in the Playground.
+
 ## Main decisions
 
 **Stack.** React + TypeScript + Tailwind as asked, in Next.js (App Router) —
@@ -71,9 +80,9 @@ preview URL; variations on `main` open via their local route.
   comments.
 - **Auth and roles were left out**, as the brief allowed. Comments are authored
   as "Reviewer".
-- Panel and screen page reflect the same Supabase decisions but the panel's PR
-  list only shows *open* PRs — merged rounds would need to be surfaced from
-  closed PRs if the workflow continued.
+- The panel only lists open PRs — merged or closed rounds don't appear in the
+  panel (the screen page still shows every round and variation). Surfacing
+  closed PRs in the panel would be the next step.
 
 ## What I would do next
 
