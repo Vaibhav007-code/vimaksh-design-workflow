@@ -158,7 +158,7 @@ function CommentsSection({
                     setReplyBody("");
                     setReplyTo(null);
                   }}
-                  className=" . "cursor-pointer " . rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[color:var(--color-primary-hover)] transition-colors . ""
+                  className="cursor-pointer rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[color:var(--color-primary-hover)] transition-colors"
                 >
                   Reply
                 </button>
@@ -167,7 +167,7 @@ function CommentsSection({
                     setReplyTo(null);
                     setReplyBody("");
                   }}
-                  className=" . "cursor-pointer " . rounded-md px-2 py-1.5 text-xs text-[color:var(--color-muted)] hover:text-[color:var(--color-text)] . ""
+                  className="cursor-pointer rounded-md px-2 py-1.5 text-xs text-[color:var(--color-muted)] hover:text-[color:var(--color-text)]"
                 >
                   Cancel
                 </button>
@@ -175,7 +175,7 @@ function CommentsSection({
             ) : (
               <button
                 onClick={() => setReplyTo(t.id)}
-                className=" . "cursor-pointer " . mt-2 text-xs font-medium text-[color:var(--color-primary)] hover:underline . ""
+                className="cursor-pointer mt-2 text-xs font-medium text-[color:var(--color-primary)] hover:underline"
               >
                 Reply
               </button>
@@ -197,7 +197,7 @@ function CommentsSection({
             await post(newBody);
             setNewBody("");
           }}
-          className=" . "cursor-pointer " . rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[color:var(--color-primary-hover)] transition-colors . ""
+          className="cursor-pointer rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[color:var(--color-primary-hover)] transition-colors"
         >
           Comment
         </button>
