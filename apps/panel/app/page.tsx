@@ -124,9 +124,9 @@ function CommentsSection({
               </div>
               <button
                 onClick={() => toggleResolved(t.id, !t.resolved)}
-                className="shrink-0 rounded-md px-2 py-1 text-xs font-medium text-[color:var(--color-muted)] hover:bg-[color:var(--color-bg)] hover:text-[color:var(--color-text)] transition-colors"
+                className=" . "cursor-pointer " . shrink-0 rounded-md px-2 py-1 text-xs font-medium text-[color:var(--color-muted)] hover:bg-[color:var(--color-bg)] hover:text-[color:var(--color-text)] transition-colors . ""
               >
-                {t.resolved ? "Reopen" : "Resolve"}
+                {t.resolved ? "Mark unresolved" : "Mark resolved"}
               </button>
             </div>
 
@@ -158,7 +158,7 @@ function CommentsSection({
                     setReplyBody("");
                     setReplyTo(null);
                   }}
-                  className="rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[color:var(--color-primary-hover)] transition-colors"
+                  className=" . "cursor-pointer " . rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[color:var(--color-primary-hover)] transition-colors . ""
                 >
                   Reply
                 </button>
@@ -167,7 +167,7 @@ function CommentsSection({
                     setReplyTo(null);
                     setReplyBody("");
                   }}
-                  className="rounded-md px-2 py-1.5 text-xs text-[color:var(--color-muted)] hover:text-[color:var(--color-text)]"
+                  className=" . "cursor-pointer " . rounded-md px-2 py-1.5 text-xs text-[color:var(--color-muted)] hover:text-[color:var(--color-text)] . ""
                 >
                   Cancel
                 </button>
@@ -175,7 +175,7 @@ function CommentsSection({
             ) : (
               <button
                 onClick={() => setReplyTo(t.id)}
-                className="mt-2 text-xs font-medium text-[color:var(--color-primary)] hover:underline"
+                className=" . "cursor-pointer " . mt-2 text-xs font-medium text-[color:var(--color-primary)] hover:underline . ""
               >
                 Reply
               </button>
@@ -197,7 +197,7 @@ function CommentsSection({
             await post(newBody);
             setNewBody("");
           }}
-          className="rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[color:var(--color-primary-hover)] transition-colors"
+          className=" . "cursor-pointer " . rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[color:var(--color-primary-hover)] transition-colors . ""
         >
           Comment
         </button>
