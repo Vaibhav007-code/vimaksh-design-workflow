@@ -124,7 +124,7 @@ function CommentsSection({
               </div>
               <button
                 onClick={() => toggleResolved(t.id, !t.resolved)}
-                className=" . "cursor-pointer " . shrink-0 rounded-md px-2 py-1 text-xs font-medium text-[color:var(--color-muted)] hover:bg-[color:var(--color-bg)] hover:text-[color:var(--color-text)] transition-colors . ""
+                className="cursor-pointer shrink-0 rounded-md px-2 py-1 text-xs font-medium text-[color:var(--color-muted)] hover:bg-[color:var(--color-bg)] hover:text-[color:var(--color-text)] transition-colors"
               >
                 {t.resolved ? "Mark unresolved" : "Mark resolved"}
               </button>
